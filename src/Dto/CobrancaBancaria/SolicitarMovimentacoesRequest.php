@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Mangati\Sicoob\Dto\CobrancaBancaria;
 
 use DateTimeInterface;
-use Symfony\Component\Serializer\Annotation\Context;
+use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 
 /**

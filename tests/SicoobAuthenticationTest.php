@@ -48,7 +48,6 @@ class SicoobAuthenticationTest extends TestCase
             ],
         ));
 
-        $this->assertNotNull($response->token);
         $this->assertEquals('testToken', $response->token->accessToken);
         $this->assertEquals(300, $response->token->expiresIn);
         $this->assertEquals(0, $response->token->refreshExpiresIn);
