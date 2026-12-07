@@ -121,11 +121,15 @@ abstract class SicoobClientBase
             expectedStatusCode: $expectedStatusCode,
         );
 
-        $response = $this
-            ->serializer
-            ->deserialize($data->getContent(), $responseType, 'json');
+        // some operations answer with no body (e.g. 204 on the boleto's baixa)
+        $content = $data->getContent();
+        if ('' === trim($content)) {
+            $content = '{}';
+        }
 
-        return $response;
+        return $this
+            ->serializer
+            ->deserialize($content, $responseType, 'json');
     }
 
     /**

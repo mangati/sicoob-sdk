@@ -206,6 +206,23 @@ class SicoobBoletoTest extends TestCase
         ));
     }
 
+    public function testBaixarBoletoSemConteudo(): void
+    {
+        // Sicoob answers the baixa with 204 and an empty body
+        $client = new MockHttpClient([new MockResponse('', [ 'http_code' => 204 ])]);
+
+        $token = $this->buildToken();
+        $sicoob = new SicoobCobrancaBancariaClient($client);
+
+        $response = $sicoob->baixarBoleto($token, new BaixarBoletoRequest(
+            nossoNumero: 123,
+            numeroCliente: 333,
+            codigoModalidade: 1,
+        ));
+
+        $this->assertSame([], $response->mensagens);
+    }
+
     public function testSolicitarMovimentacoes(): void
     {
         $client = new MockHttpClient([
