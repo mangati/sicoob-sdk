@@ -151,3 +151,23 @@ foreach ($movimentacoes as $movimentacao) {
     // )
 }
 ```
+
+## Webhooks
+
+O Sicoob tem um webhook para o Pix, por chave, e outro para os boletos. O aplicativo precisa dos escopos de
+webhook no Sicoob Developers, e a URL precisa ser https.
+
+```php
+use Mangati\Sicoob\Dto\CobrancaBancaria\AtualizarWebhookRequest;
+use Mangati\Sicoob\Dto\CobrancaBancaria\CadastrarWebhookRequest;
+use Mangati\Sicoob\Dto\CobrancaBancaria\ConsultarWebhooksRequest;
+use Mangati\Sicoob\Dto\Pix\ConfigurarWebhookRequest;
+
+// Pix (TokenScope::PIX_WEBHOOK_WRITE): cadastra ou troca a URL da chave
+$pix->configurarWebhook($token, new ConfigurarWebhookRequest($chavePix, $url));
+
+// boletos (TokenScope::COBRANCA_BOLETOS_WEBHOOKS_INCLUIR, _CONSULTAR e _ALTERAR)
+$cobranca->cadastrarWebhook($token, new CadastrarWebhookRequest($url));
+$webhooks = $cobranca->consultarWebhooks($token, new ConsultarWebhooksRequest())->resultado;
+$cobranca->atualizarWebhook($token, new AtualizarWebhookRequest($webhooks[0]->idWebhook, $novaUrl));
+```

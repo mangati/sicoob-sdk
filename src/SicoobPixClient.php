@@ -9,6 +9,10 @@ use Mangati\Sicoob\Dto\Pix\ConsultaPixRequest;
 use Mangati\Sicoob\Dto\Pix\ConsultaPixResponse;
 use Mangati\Sicoob\Dto\Pix\NovaCobrancaVencimentoRequest;
 use Mangati\Sicoob\Dto\Pix\NovaCobrancaVencimentoResponse;
+use Mangati\Sicoob\Dto\Pix\ConfigurarWebhookRequest;
+use Mangati\Sicoob\Dto\Pix\ConfigurarWebhookResponse;
+use Mangati\Sicoob\Dto\Pix\ConsultarWebhookRequest;
+use Mangati\Sicoob\Dto\Pix\ConsultarWebhookResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
@@ -54,6 +58,37 @@ final class SicoobPixClient extends SicoobClientBase
             requestData: $request,
             expectedStatusCode: 201,
             responseType: NovaCobrancaVencimentoResponse::class
+        );
+    }
+
+    /** Cadastra a URL notificada dos Pix recebidos na chave, ou troca a que já existe. */
+    public function configurarWebhook(
+        AuthenticationToken $token,
+        ConfigurarWebhookRequest $request
+    ): ConfigurarWebhookResponse {
+        return $this->authenticatedRequest(
+            method: 'PUT',
+            path: sprintf('/webhook/%s', rawurlencode($request->chave)),
+            token: $token,
+            requestData: $request,
+            // 200 na especificação do Banco Central; sem confirmação de qual o Sicoob usa
+            expectedStatusCode: [200, 201, 204],
+            responseType: ConfigurarWebhookResponse::class
+        );
+    }
+
+    /** Sem webhook na chave, a API responde 404 (SicoobException). */
+    public function consultarWebhook(
+        AuthenticationToken $token,
+        ConsultarWebhookRequest $request
+    ): ConsultarWebhookResponse {
+        return $this->authenticatedRequest(
+            method: 'GET',
+            path: sprintf('/webhook/%s', rawurlencode($request->chave)),
+            token: $token,
+            requestData: [],
+            expectedStatusCode: 200,
+            responseType: ConsultarWebhookResponse::class
         );
     }
 }
