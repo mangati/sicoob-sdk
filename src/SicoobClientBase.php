@@ -90,6 +90,7 @@ abstract class SicoobClientBase
 
     /**
      * @template T of mixed
+     * @param int|int[] $expectedStatusCode
      * @param class-string<T> $responseType
      * @return T
      */
@@ -98,7 +99,7 @@ abstract class SicoobClientBase
         string $method,
         AuthenticationToken $token,
         mixed $requestData,
-        int $expectedStatusCode,
+        int|array $expectedStatusCode,
         string $responseType
     ): mixed {
         $options = [
@@ -134,16 +135,17 @@ abstract class SicoobClientBase
 
     /**
      * @param array<mixed> $options
+     * @param int|int[] $expectedStatusCode
      */
     private function request(
         string $method,
         string $url,
         array $options,
-        int $expectedStatusCode
+        int|array $expectedStatusCode
     ): ResponseInterface {
         $response = $this->client->request($method, $url, $options);
         $statusCode = $response->getStatusCode();
-        if ($expectedStatusCode !== $statusCode) {
+        if (!in_array($statusCode, (array) $expectedStatusCode, true)) {
             throw new SicoobException(
                 url: $url,
                 statusCode: $statusCode,

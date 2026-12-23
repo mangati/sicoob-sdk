@@ -21,6 +21,12 @@ use Mangati\Sicoob\Dto\CobrancaBancaria\SegundaViaBoletoResponse;
 use Mangati\Sicoob\Dto\CobrancaBancaria\IncluirBoletoResponse;
 use Mangati\Sicoob\Dto\CobrancaBancaria\SolicitarMovimentacoesRequest;
 use Mangati\Sicoob\Dto\CobrancaBancaria\SolicitarMovimentacoesResponse;
+use Mangati\Sicoob\Dto\CobrancaBancaria\AtualizarWebhookRequest;
+use Mangati\Sicoob\Dto\CobrancaBancaria\AtualizarWebhookResponse;
+use Mangati\Sicoob\Dto\CobrancaBancaria\CadastrarWebhookRequest;
+use Mangati\Sicoob\Dto\CobrancaBancaria\CadastrarWebhookResponse;
+use Mangati\Sicoob\Dto\CobrancaBancaria\ConsultarWebhooksRequest;
+use Mangati\Sicoob\Dto\CobrancaBancaria\ConsultarWebhooksResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
@@ -151,6 +157,55 @@ final class SicoobCobrancaBancariaClient extends SicoobClientBase
             requestData: $request,
             expectedStatusCode: 200,
             responseType: DownloadMovimentacoesResponse::class,
+        );
+    }
+
+    public function cadastrarWebhook(
+        AuthenticationToken $token,
+        CadastrarWebhookRequest $request
+    ): CadastrarWebhookResponse {
+        return $this->authenticatedRequest(
+            method: 'POST',
+            path: '/webhooks',
+            token: $token,
+            requestData: $request,
+            expectedStatusCode: 201,
+            responseType: CadastrarWebhookResponse::class,
+        );
+    }
+
+    public function consultarWebhooks(
+        AuthenticationToken $token,
+        ConsultarWebhooksRequest $request
+    ): ConsultarWebhooksResponse {
+        return $this->authenticatedRequest(
+            method: 'GET',
+            path: '/webhooks',
+            token: $token,
+            requestData: [
+                ...(null !== $request->idWebhook ? ['idWebhook' => $request->idWebhook] : []),
+                ...(null !== $request->codigoTipoMovimento
+                    ? ['codigoTipoMovimento' => $request->codigoTipoMovimento->value]
+                    : []),
+            ],
+            // 204: nenhum webhook cadastrado
+            expectedStatusCode: [200, 204],
+            responseType: ConsultarWebhooksResponse::class,
+        );
+    }
+
+    /** Ao mudar a URL, o webhook volta a aguardar a validação do Sicoob. */
+    public function atualizarWebhook(
+        AuthenticationToken $token,
+        AtualizarWebhookRequest $request
+    ): AtualizarWebhookResponse {
+        return $this->authenticatedRequest(
+            method: 'PATCH',
+            path: sprintf('/webhooks/%d', $request->idWebhook),
+            token: $token,
+            requestData: $request,
+            expectedStatusCode: 204,
+            responseType: AtualizarWebhookResponse::class,
         );
     }
 }

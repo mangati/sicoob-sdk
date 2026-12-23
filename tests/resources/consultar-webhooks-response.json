@@ -1,0 +1,19 @@
+{
+    "resultado": [
+        {
+            "idWebhook": 4,
+            "url": "https://webhook.com",
+            "email": "webhook@email.com",
+            "codigoTipoMovimento": 7,
+            "descricaoTipoMovimento": "Pagamento (Baixa operacional)",
+            "codigoPeriodoMovimento": 1,
+            "descricaoPeriodoMovimento": "Movimento atual (D0)",
+            "codigoSituacao": 3,
+            "descricaoSituacao": "Inativo",
+            "dataHoraCadastro": "2024-09-03T00:27:18.483Z",
+            "dataHoraUltimaAlteracao": "2024-09-06T12:24:11.296Z",
+            "dataHoraInativacao": "2024-09-05T18:50:55.099Z",
+            "descricaoMotivoInativacao": "Erro ao enviar notificação"
+        }
+    ]
+}
