@@ -1,5 +1,7 @@
 # Sicoob SDK
 
+> Este repositório é só para publicação. O código fica em [mangati/financial-sdk](https://github.com/mangati/financial-sdk): abra issues e pull requests lá.
+
 ## Configuração
 
 ```php
