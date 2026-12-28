@@ -154,6 +154,25 @@ foreach ($movimentacoes as $movimentacao) {
 }
 ```
 
+## Erros
+
+Uma recusa do Sicoob é uma `SicoobException`, que também é a `ApiException` comum a todos os [SDKs financeiros](https://github.com/mangati/financial-sdk):
+
+```php
+use Mangati\Sicoob\Exception\SicoobException;
+
+try {
+    $sicoob->baixarBoleto($token, $request);
+} catch (SicoobException $e) {
+    $e->getMessage();      // "Sicoob: Título já baixado"
+    $e->getStatusCode();   // 400
+    $e->isUncertain;       // o Sicoob pode ter feito o que foi pedido: consulte antes de tentar de novo
+    $e->getBody();         // o corpo da resposta; pode ter dados pessoais, cuidado com os logs
+}
+```
+
+Quando o Sicoob não responde, a exceção é a do HttpClient do Symfony.
+
 ## Webhooks
 
 O Sicoob tem um webhook para o Pix, por chave, e outro para os boletos. O aplicativo precisa dos escopos de

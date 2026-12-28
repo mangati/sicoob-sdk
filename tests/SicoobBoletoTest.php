@@ -305,10 +305,7 @@ class SicoobBoletoTest extends TestCase
         $sicoob = new SicoobCobrancaBancariaClient($client);
 
         $this->expectException(SicoobException::class);
-        $this->expectExceptionMessage(
-            'SicoobException: body=, statusCode=204,' .
-            ' url=https://api.sicoob.com.br/cobranca-bancaria/v3/boletos/movimentacoes'
-        );
+        $this->expectExceptionMessage('Sicoob: HTTP 204');
 
         $sicoob->consultarMovimentacoes($token, new ConsultarMovimentacoesRequest(
             numeroCliente: 123,
