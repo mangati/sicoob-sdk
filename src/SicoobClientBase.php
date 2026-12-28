@@ -22,8 +22,8 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
  */
 abstract class SicoobClientBase
 {
-    private const TOKEN_API_URL = 'https://auth.sicoob.com.br/auth/realms/cooperado/protocol/openid-connect/token';
-    private const OAUTH_GRANT_TYPE = 'client_credentials';
+    public const TOKEN_API_URL = 'https://auth.sicoob.com.br/auth/realms/cooperado/protocol/openid-connect/token';
+    public const OAUTH_GRANT_TYPE = 'client_credentials';
 
     private readonly SerializerInterface $serializer;
     private readonly NormalizerInterface $normalizer;
@@ -110,7 +110,11 @@ abstract class SicoobClientBase
             ],
         ];
         if ('GET' === strtoupper($method)) {
-            $options['query'] = $this->toArray($requestData);
+            // na URL, um booleano iria como 1 ou vazio, que a API recusa
+            $options['query'] = array_map(
+                static fn (mixed $value): mixed => is_bool($value) ? ($value ? 'true' : 'false') : $value,
+                $this->toArray($requestData),
+            );
         } else {
             $options['body'] = $this->toJson($requestData);
         }

@@ -148,7 +148,7 @@ class SicoobBoletoTest extends TestCase
                 $this->assertSame('00001230012301230123', $options['query']['linhaDigitavel']);
                 $this->assertSame(123, $options['query']['nossoNumero']);
                 $this->assertSame('99991239991239991239', $options['query']['codigoBarras']);
-                $this->assertSame(true, $options['query']['gerarPdf']);
+                $this->assertSame('true', $options['query']['gerarPdf']);
                 $this->assertSame(111, $options['query']['numeroContratoCobranca']);
 
                 return new MockResponse(

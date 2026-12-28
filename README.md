@@ -2,13 +2,83 @@
 
 > Este repositório é só para publicação. O código fica em [mangati/financial-sdk](https://github.com/mangati/financial-sdk): abra issues e pull requests lá.
 
-## Configuração
+## Uso
 
 ```php
+use Mangati\Sicoob\Dto\CobrancaBancaria\ConsultaBoletoRequest;
+use Mangati\Sicoob\Dto\Credenciais;
+use Mangati\Sicoob\Model\CobrancaBancaria\Boleto;
 use Mangati\Sicoob\SicoobClient;
 use Symfony\Component\HttpClient\HttpClient;
-use Symfony\Component\HttpClient\HttpOptions;;
 
+$sicoob = new SicoobClient(
+    HttpClient::create(),
+    Credenciais::producao($clientId, 'caminho/certificado.pem', 'caminho/chave.pem'),
+);
+
+$boleto = $sicoob->incluirBoleto(new Boleto(/* ... */));
+$boleto = $sicoob->consultarBoleto(new ConsultaBoletoRequest(
+    numeroCliente: $numeroCliente,
+    codigoModalidade: 1,
+    nossoNumero: $boleto->nossoNumero,
+));
+```
+
+A API aceita uma alteração do boleto por requisição:
+
+```php
+use Mangati\Sicoob\Dto\CobrancaBancaria\AlteracaoBoleto;
+use Mangati\Sicoob\Dto\CobrancaBancaria\AlterarBoletoRequest;
+
+$sicoob->alterarBoleto(new AlterarBoletoRequest(
+    nossoNumero: $boleto->nossoNumero,
+    numeroCliente: $numeroCliente,
+    codigoModalidade: 1,
+    alteracao: AlteracaoBoleto::vencimento(new DateTimeImmutable('2027-01-20')),
+));
+```
+
+| API | Métodos |
+|---|---|
+| Boleto | `incluirBoleto`, `consultarBoleto`, `segundaViaBoleto`, `alterarBoleto`, `alterarPagador`, `baixarBoleto` |
+| Pix | `criarCobrancaPix`, `consultarPix` |
+| Conta corrente | `consultarExtrato`, `consultarSaldo` |
+| Webhooks | `cadastrarWebhookBoletos`, `consultarWebhooksBoletos`, `atualizarWebhookBoletos`, `configurarWebhookPix`, `consultarWebhookPix` |
+
+O cliente pede o token de cada operação, só com o escopo dela, e o reaproveita enquanto vale. Os tokens ficam em memória; para compartilhá-los entre processos, passe um `Mangati\Financial\Token\TokenStoreInterface`.
+
+No sandbox, que só devolve exemplos, use o client id e o token do [portal](https://developers.sicoob.com.br/portal/sandbox):
+
+```php
+$sicoob = new SicoobClient(HttpClient::create(), Credenciais::sandbox($clientId, $accessToken));
+```
+
+### Erros
+
+Todo erro é uma `Mangati\Financial\Exception\ApiException`, também quando o Sicoob não responde. As recusas são `SicoobException`, que a estende.
+
+```php
+use Mangati\Financial\Exception\ApiException;
+
+try {
+    $sicoob->baixarBoleto($request);
+} catch (ApiException $e) {
+    $e->getMessage();   // "Sicoob: Título já baixado"
+    $e->statusCode;     // 400; null quando não houve resposta
+    $e->isUncertain;    // o Sicoob pode ter feito o que foi pedido: consulte antes de tentar de novo
+    $e->body;           // o corpo da resposta; pode ter dados pessoais, cuidado com os logs
+}
+```
+
+## Um cliente por API
+
+Os clientes anteriores continuam disponíveis e são necessários para as movimentações de boletos. Com eles, você pede e guarda o token.
+
+### Configuração
+
+```php
+use Symfony\Component\HttpClient\HttpClient;
+use Symfony\Component\HttpClient\HttpOptions;
 
 $localCert = "path/to/cert.pem";
 $localPk = "path/to/cert.key";
@@ -30,7 +100,7 @@ $sicoob = new SicoobCobrancaBancariaClient($client);
 $sicoob = new SicoobContaCorrenteClient($client);
 ```
 
-## Autenticação
+### Autenticação
 
 Produção:
 
@@ -85,7 +155,7 @@ $token = SicoobCobrancaBancariaClient::sandboxToken(
 ```
 
 
-## Cobrança Bancária - Boleto
+### Cobrança Bancária - Boleto
 
 ```php
 use Mangati\Sicoob\Dto\CobrancaBancaria\IncluirBoletoRequest;
@@ -107,7 +177,7 @@ $base64Data = $boleto->pdfBoleto;
 $nossoNumero = $boleto->nossoNumero;
 ```
 
-## Cobrança Bancária - Movimentações
+### Cobrança Bancária - Movimentações
 
 ```php
 use Mangati\Sicoob\Helper\CobrancaBancaria\MovimentacoesDownloader;
@@ -154,7 +224,7 @@ foreach ($movimentacoes as $movimentacao) {
 }
 ```
 
-## Erros
+### Erros
 
 Uma recusa do Sicoob é uma `SicoobException`, que também é a `ApiException` comum a todos os [SDKs financeiros](https://github.com/mangati/financial-sdk):
 
@@ -173,7 +243,7 @@ try {
 
 Quando o Sicoob não responde, a exceção é a do HttpClient do Symfony.
 
-## Webhooks
+### Webhooks
 
 O Sicoob tem um webhook para o Pix, por chave, e outro para os boletos. O aplicativo precisa dos escopos de
 webhook no Sicoob Developers, e a URL precisa ser https.

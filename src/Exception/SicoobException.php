@@ -48,7 +48,7 @@ final class SicoobException extends ApiException
         return $this->body;
     }
 
-    /** Cada API do Sicoob tem um formato: {mensagens: [{mensagem}]} ou problem+json. */
+    /** Cada API do Sicoob tem um formato: {mensagens: [{mensagem}]}, problem+json ou o erro do OAuth2. */
     private static function errorOf(string $body): ?string
     {
         $data = json_decode($body, true);
@@ -62,6 +62,8 @@ final class SicoobException extends ApiException
 
         return [] !== $messages
             ? implode('; ', $messages)
-            : Data::string($data, 'detail') ?? Data::string($data, 'title');
+            : Data::string($data, 'detail')
+                ?? Data::string($data, 'title')
+                ?? Data::string($data, 'error_description');
     }
 }

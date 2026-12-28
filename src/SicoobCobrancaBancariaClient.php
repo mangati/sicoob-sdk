@@ -21,12 +21,15 @@ use Mangati\Sicoob\Dto\CobrancaBancaria\SegundaViaBoletoResponse;
 use Mangati\Sicoob\Dto\CobrancaBancaria\IncluirBoletoResponse;
 use Mangati\Sicoob\Dto\CobrancaBancaria\SolicitarMovimentacoesRequest;
 use Mangati\Sicoob\Dto\CobrancaBancaria\SolicitarMovimentacoesResponse;
+use Mangati\Sicoob\Dto\CobrancaBancaria\AlterarBoletoRequest;
+use Mangati\Sicoob\Dto\CobrancaBancaria\AlterarPagadorRequest;
 use Mangati\Sicoob\Dto\CobrancaBancaria\AtualizarWebhookRequest;
 use Mangati\Sicoob\Dto\CobrancaBancaria\AtualizarWebhookResponse;
 use Mangati\Sicoob\Dto\CobrancaBancaria\CadastrarWebhookRequest;
 use Mangati\Sicoob\Dto\CobrancaBancaria\CadastrarWebhookResponse;
 use Mangati\Sicoob\Dto\CobrancaBancaria\ConsultarWebhooksRequest;
 use Mangati\Sicoob\Dto\CobrancaBancaria\ConsultarWebhooksResponse;
+use stdClass;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
@@ -62,6 +65,40 @@ final class SicoobCobrancaBancariaClient extends SicoobClientBase
         );
     }
 
+    /** Altera um dado de um boleto registrado: vencimento, multa, valor... */
+    public function alterarBoleto(AuthenticationToken $token, AlterarBoletoRequest $request): void
+    {
+        $this->authenticatedRequest(
+            method: 'PATCH',
+            path: sprintf('/boletos/%d', $request->nossoNumero),
+            token: $token,
+            requestData: [
+                'numeroCliente' => $request->numeroCliente,
+                'codigoModalidade' => $request->codigoModalidade,
+                $request->alteracao->objeto => $request->alteracao->dados,
+            ],
+            expectedStatusCode: 204,
+            responseType: stdClass::class,
+        );
+    }
+
+    /** Altera o cadastro do pagador, encontrado pelo CPF ou CNPJ. */
+    public function alterarPagador(AuthenticationToken $token, AlterarPagadorRequest $request): void
+    {
+        $this->authenticatedRequest(
+            method: 'PUT',
+            path: '/pagadores',
+            token: $token,
+            requestData: ['numeroCliente' => $request->numeroCliente, ...get_object_vars($request->pagador)],
+            expectedStatusCode: 204,
+            responseType: stdClass::class,
+        );
+    }
+
+    /**
+     * @deprecated a rota não existe na v3 da API, que responde 404: use alterarBoleto()
+     *     com AlteracaoBoleto::vencimento()
+     */
     public function prorrogarDatasVencimento(
         AuthenticationToken $token,
         ProrrogarDatasVencimentoRequest $request
